@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Malla Interactiva - Medicina (UNAN Managua)</title>
+
+<!-- Tipografía agradable -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#f6f9fc;
+    --card:#ffffff;
+    --muted:#6b7280;
+    --accent:#2b6cb0;
+    --accent-2:#f6b042;
+    --success:#38a169;
+    --danger:#e53e3e;
+    --soft:#e9f2fb;
+    --glass: rgba(255,255,255,0.6);
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:Inter,system-ui,Arial,sans-serif;
+    background: linear-gradient(180deg,#f2f7fb 0%, var(--bg) 100%);
+    color:#0f172a;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    padding:28px;
+  }
+  header{
+    display:flex;
+    gap:16px;
+    align-items:center;
+    margin-bottom:18px;
+  }
+  .brand{
+    background:linear-gradient(90deg,var(--accent),#3b82c4);
+    color:white;
+    padding:10px 14px;
+    border-radius:10px;
+    font-weight:700;
+    box-shadow:0 6px 18px rgba(43,108,176,0.15);
+  }
+  h1{font-size:18px;margin:0}
+  p.lead{margin:0;color:var(--muted);font-size:14px}
+  .controls{
+    margin-left:auto;
+    display:flex;
+    gap:8px;
+    align-items:center;
+  }
+  .btn{
+    padding:8px 12px;
+    border-radius:10px;
+    border:0;
+    cursor:pointer;
+    font-weight:600;
+    font-size:13px;
+  }
+  .btn-ghost{background:transparent;color:var(--accent);border:1px solid rgba(43,108,176,0.12)}
+  .btn-clear{background:var(--danger);color:white}
+  .layout{
+    display:grid;
+    grid-template-columns: repeat(6,1fr);
+    gap:18px;
+    align-items:start;
+  }
+  .year{
+    background:linear-gradient(180deg, rgba(255,255,255,0.9), var(--card));
+    border-radius:var(--radius);
+    padding:12px;
+    box-shadow:0 6px 18px rgba(15,23,42,0.06);
+    min-height:220px;
+  }
+  .year h3{margin:0 0 6px 0;font-size:15px;color:var(--accent)}
+  .semester{
+    background:var(--soft);
+    border-radius:10px;
+    padding:8px;
+    margin-bottom:8px;
+  }
+  .sem-title{font-weight:700;font-size:13px;color:#113; margin:0 0 6px 0}
+  .subject-list{display:flex;flex-direction:column;gap:8px}
+  .subject{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:8px 10px;
+    border-radius:10px;
+    background:linear-gradient(90deg,rgba(255,255,255,0.6),transparent);
+    border:1px solid rgba(15,23,42,0.04);
+    cursor:pointer;
+    transition:all .18s ease;
+    position:relative;
+  }
+  .subject:hover{transform:translateY(-3px); box-shadow:0 6px 18px rgba(15,23,42,0.04)}
+  .subject.locked{opacity:0.58; cursor:not-allowed; transform:none}
+  .subject .dot{width:12px;height:12px;border-radius:50%;background:var(--accent);flex:0 0 12px}
+  .subject.approved{border:1px solid rgba(56,161,105,0.16); background:linear-gradient(90deg,rgba(56,161,105,0.06),transparent)}
+  .subject.approved .dot{background:var(--success)}
+  .subject .name{font-size:13px;color:#0f172a;flex:1}
+  .subject .code{font-size:11px;color:var(--muted)}
+  /* Tooltip */
+  .tooltip{
+    position:absolute;
+    left:50%;
+    transform:translateX(-50%);
+    bottom:calc(100% + 8px);
+    min-width:160px;
+    padding:8px 10px;
+    background:#0f172a;
+    color:white;
+    border-radius:8px;
+    font-size:12px;
+    box-shadow:0 6px 18px rgba(15,23,42,0.25);
+    opacity:0;
+    pointer-events:none;
+    transition:all .12s ease;
+    z-index:40;
+  }
+  .subject.locked:hover .tooltip{opacity:1; pointer-events:auto; transform:translateX(-50%) translateY(-6px)}
+  .tooltip small{display:block;color:#cbd5e1;font-size:11px;margin-top:6px}
+  /* legend */
+  .legend{display:flex;gap:10px;align-items:center;margin-top:14px}
+  .chip{display:inline-flex;align-items:center;gap:8px;padding:6px 8px;border-radius:999px;background:var(--card);border:1px solid rgba(15,23,42,0.04);font-size:13px}
+  .badge{width:10px;height:10px;border-radius:50%}
+  .b-approved{background:var(--success)}
+  .b-locked{background:#cbd5e1}
+  .b-default{background:var(--accent)}
+  /* responsive */
+  @media (max-width:1100px){
+    .layout{grid-template-columns:repeat(3,1fr)}
+  }
+  @media (max-width:680px){
+    .layout{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:420px){
+    .layout{grid-template-columns:repeat(1,1fr)}
+  }
+  footer{margin-top:18px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">Malla Medicina</div>
+  <div>
+    <h1>Malla Interactiva — Medicina (UNAN Managua)</h1>
+    <p class="lead">Marca materias aprobadas, desbloquea las que dependen de otras y tu progreso se guarda en el navegador.</p>
+  </div>
+
+  <div class="controls">
+    <button id="exportBtn" class="btn btn-ghost" title="Exportar progreso (JSON)">Exportar</button>
+    <button id="importBtn" class="btn btn-ghost" title="Importar progreso">Importar</button>
+    <button id="resetBtn" class="btn btn-clear" title="Resetear progreso">Resetear</button>
+  </div>
+</header>
+
+<main>
+  <section class="layout" id="grid">
+    <!-- Se llenará por JS -->
+  </section>
+
+  <div class="legend">
+    <div class="chip"><span class="badge b-approved"></span> Aprobada</div>
+    <div class="chip"><span class="badge b-locked"></span> Bloqueada (faltan prerrequisitos)</div>
+    <div class="chip"><span class="badge b-default"></span> Disponible</div>
+  </div>
+
+  <footer>
+    <p>Consejo: haz clic en cada materia para marcarla como aprobada. Si una materia está bloqueada, pasa el cursor para ver qué materias faltan.</p>
+  </footer>
+</main>
+
+<script>
+/*
+  Malla interactiva - Implementación única en este archivo.
+  - Semestres organizados en 6 columnas (años), 2 semestres por año.
+  - Cada materia tiene id, nombre, codigo, y opcional array de prereqs (ids).
+  - Estado guardado en localStorage bajo "mallaMedicina_v1"
+*/
+
+// ---- Datos de la malla (id único por materia) ----
+// He incluido materias representativas y prerrequisitos lógicos (ejemplos).
+// Si quieres cambiar nombres o prerrequisitos, modifica aquí.
+const years = [
+  {
+    year: "Año 1",
+    sems: [
+      {
+        title: "I Semestre",
+        subjects: [
+          {id:"anat1", name:"Anatomía Humana I", code:"ANAT I"},
+          {id:"hist1", name:"Histología Humana I", code:"HIST I"},
+          {id:"emb1", name:"Embriología Humana I", code:"EMBR I"},
+          {id:"biofis1", name:"Biosfísica Médica", code:"BIOF I"},
+          {id:"bioMol", name:"Biología Molecular", code:"BIO M"},
+          {id:"integ1", name:"Integrador I", code:"INT I"}
+        ]
+      },
+      {
+        title: "II Semestre",
+        subjects: [
+          {id:"anat2", name:"Anatomía Humana II", code:"ANAT II", prereqs:["anat1"]},
+          {id:"hist2", name:"Histología Humana II", code:"HIST II", prereqs:["hist1"]},
+          {id:"emb2", name:"Embriología Humana II", code:"EMBR II", prereqs:["emb1"]},
+          {id:"bioquim1", name:"Bioquímica", code:"BIOQ I"},
+          {id:"fisiol1", name:"Fisiología Médica I", code:"FIS I"},
+          {id:"integ2", name:"Integrador II", code:"INT II"}
+        ]
+      }
+    ]
+  },
+  {
+    year: "Año 2",
+    sems: [
+      {
+        title: "III Semestre",
+        subjects: [
+          {id:"anat3", name:"Anatomía Humana III", code:"ANAT III", prereqs:["anat2"]},
+          {id:"hist3", name:"Histología Humana III", code:"HIST III", prereqs:["hist2"]},
+          {id:"emb3", name:"Embriología Humana III", code:"EMBR III", prereqs:["emb2"]},
+          {id:"fisiol2", name:"Fisiología Médica II", code:"FIS II", prereqs:["fisiol1"]},
+          {id:"opt1", name:"Optativo I", code:"OPT I"},
+          {id:"integ3", name:"Integrador III", code:"INT III"}
+        ]
+      },
+      {
+        title: "IV Semestre",
+        subjects: [
+          {id:"pat1", name:"Patología Médica I", code:"PAT I", prereqs:["bioquim1","fisiol1"]},
+          {id:"farm1", name:"Farmacología Médica I", code:"FARM I", prereqs:["bioquim1"]},
+          {id:"fisfo", name:"Fisiopatología y Semiología I", code:"FS I"},
+          {id:"inmuno", name:"Inmunología", code:"INM I"},
+          {id:"opt2", name:"Optativo II", code:"OPT II"},
+          {id:"integ4", name:"Integrador IV", code:"INT IV"}
+        ]
+      }
+    ]
+  },
+  {
+    year: "Año 3",
+    sems: [
+      {
+        title: "V Semestre",
+        subjects: [
+          {id:"pat2", name:"Patología Médica II", code:"PAT II", prereqs:["pat1"]},
+          {id:"farm2", name:"Farmacología II", code:"FARM II", prereqs:["farm1"]},
+          {id:"micro", name:"Microbiología Médica", code:"MICR I"},
+          {id:"semi2", name:"Semiología Médica II", code:"SEMI II", prereqs:["fisfo"]},
+          {id:"hig", name:"Higiene y Epidemiología", code:"HIG EPI"},
+          {id:"integ5", name:"Integrador V", code:"INT V"}
+        ]
+      },
+      {
+        title: "VI Semestre",
+        subjects: [
+          {id:"farm3", name:"Farmacología Médica III", code:"FARM III", prereqs:["farm2"]},
+          {id:"fispat2", name:"Fisiopatología II", code:"FS II", prereqs:["fisfo"]},
+          {id:"psic", name:"Psicología Médica", code:"PSIC I"},
+          {id:"parasit", name:"Parasitología Médica", code:"PARA I"},
+          {id:"invest1", name:"Investigación en Salud I", code:"INV I"},
+          {id:"integ6", name:"Integrador VI", code:"INT VI"}
+        ]
+      }
+    ]
+  },
+  {
+    year: "Año 4",
+    sems: [
+      {
+        title: "VII Semestre",
+        subjects: [
+          {id:"invest2", name:"Investigación en Salud II", code:"INV II", prereqs:["invest1"]},
+          {id:"cirugia", name:"Cirugía General (teórica)", code:"CIRG I"},
+          {id:"oftal", name:"Oftalmología", code:"OFT I"},
+          {id:"otorr", name:"Otorrinolaringología", code:"OTOR I"},
+          {id:"pract1", name:"Práctica preprofesional I", code:"PRA I", prereqs:["semi2","pat2"]}
+        ]
+      },
+      {
+        title: "VIII Semestre",
+        subjects: [
+          {id:"saludocc", name:"Salud Ocupacional", code:"SALUD OC"},
+          {id:"medint", name:"Medicina Interna", code:"MED INT", prereqs:["pat2","semi2"]},
+          {id:"derma", name:"Dermatología", code:"DERM I"},
+          {id:"psiqu", name:"Psiquiatría", code:"PSIQ I"},
+          {id:"pract2", name:"Práctica preprofesional II", code:"PRA II", prereqs:["pract1"]}
+        ]
+      }
+    ]
+  },
+  {
+    year: "Año 5",
+    sems: [
+      {
+        title: "IX Semestre",
+        subjects: [
+          {id:"epidem", name:"Epidemiología Analítica", code:"EPI ANAL", prereqs:["hig"]},
+          {id:"gineco", name:"Ginecobstetricia (teórica)", code:"GINE I"},
+          {id:"farmClin", name:"Farmacología Clínica", code:"FARM CLIN", prereqs:["farm3"]},
+          {id:"opt3", name:"Optativo IV", code:"OPT IV"},
+          {id:"pract3", name:"Práctica preprofesional III", code:"PRA III", prereqs:["pract2"]}
+        ]
+      },
+      {
+        title: "X Semestre",
+        subjects: [
+          {id:"adminSalud", name:"Administración en Salud", code:"ADM SAL"},
+          {id:"pediatria", name:"Pediatría (teórica)", code:"PED I"},
+          {id:"medLegal", name:"Medicina Legal", code:"MED LEG"},
+          {id:"modalGrad", name:"Modalidad de Graduación", code:"MOD GRAD"},
+          {id:"practIV", name:"Práctica preprofesional IV", code:"PRA IV", prereqs:["pract3"]}
+        ]
+      }
+    ]
+  },
+  {
+    year: "Año 6",
+    sems: [
+      {
+        title: "XI Semestre",
+        subjects: [
+          {id:"internado", name:"Práctica profesional - Internado (Rotatorio)", code:"INTERNADO I"},
+          {id:"medInt2", name:"Medicina Interna (rotatorio)", code:"MED INT R", prereqs:["medint"]},
+          {id:"gineco2", name:"Gineco-Obstetricia (rotatorio)", code:"GINE R", prereqs:["gineco"]},
+          {id:"pedi2", name:"Pediatría (rotatorio)", code:"PED R", prereqs:["pediatria"]}
+        ]
+      },
+      {
+        title: "XII Semestre",
+        subjects: [
+          {id:"internado2", name:"Práctica profesional - Internado II", code:"INTERNADO II", prereqs:["internado"]},
+          {id:"cirugGen", name:"Cirugía General (rotatorio)", code:"CIRG R", prereqs:["cirugia"]},
+          {id:"atPrim", name:"Atención Primaria en Salud", code:"AT PRIM"},
+          {id:"graduacion", name:"Trabajo de Graduación / Etapa final", code:"TESIS", prereqs:["modalGrad","internado"]}
+        ]
+      }
+    ]
+  }
+];
+
+// ---- Estado ----
+const STORAGE_KEY = "mallaMedicina_v1";
+let state = {
+  approved: {} // map id -> true
+};
+
+// cargar estado
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      if(parsed && parsed.approved) state.approved = parsed.approved;
+    }
+  }catch(e){ console.warn("No se pudo leer storage",e) }
+}
+
+// guardar estado
+function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }catch(e){ console.warn("No se pudo guardar storage", e) }
+}
+
+// utilidad: buscar materia por id
+function findSubjectById(id){
+  for(const y of years){
+    for(const sem of y.sems){
+      for(const s of sem.subjects) if(s.id===id) return s;
+    }
+  }
+  return null;
+}
+
+// comprobar si una materia está desbloqueada (todos sus prereqs aprobados)
+function isUnlocked(subject){
+  if(!subject.prereqs || subject.prereqs.length===0) return true;
+  return subject.prereqs.every(pid => !!state.approved[pid]);
+}
+
+// obtener lista de prereqs faltantes (nombres) para tooltip
+function missingPrereqs(subject){
+  if(!subject.prereqs) return [];
+  return subject.prereqs.filter(pid => !state.approved[pid]).map(pid => {
+    const s = findSubjectById(pid);
+    return s ? s.name : pid;
+  });
+}
+
+// render
+const grid = document.getElementById('grid');
+function render(){
+  grid.innerHTML = "";
+  for(const year of years){
+    const col = document.createElement('div');
+    col.className = "year";
+    const h = document.createElement('h3');
+    h.textContent = year.year;
+    col.appendChild(h);
+
+    for(const sem of year.sems){
+      const semBox = document.createElement('div');
+      semBox.className = "semester";
+      const semTitle = document.createElement('div');
+      semTitle.className = "sem-title";
+      semTitle.textContent = sem.title;
+      semBox.appendChild(semTitle);
+
+      const subList = document.createElement('div');
+      subList.className = "subject-list";
+
+      for(const s of sem.subjects){
+        const subj = document.createElement('div');
+        subj.className = "subject";
+        subj.dataset.id = s.id;
+
+        const unlocked = isUnlocked(s);
+        const approved = !!state.approved[s.id];
+
+        if(approved) subj.classList.add("approved");
+        if(!unlocked && !approved) subj.classList.add("locked");
+
+        // dot
+        const dot = document.createElement('div');
+        dot.className = "dot";
+        subj.appendChild(dot);
+
+        // text
+        const name = document.createElement('div');
+        name.className = "name";
+        name.textContent = s.name;
+        subj.appendChild(name);
+
+        const code = document.createElement('div');
+        code.className = "code";
+        code.textContent = s.code;
+        subj.appendChild(code);
+
+        // tooltip if locked
+        if(!unlocked && !approved){
+          const tp = document.createElement('div');
+          tp.className = "tooltip";
+          const miss = missingPrereqs(s);
+          tp.innerHTML = "<strong>Bloqueada</strong><br>Faltan prerrequisitos:<br><small>" + miss.join(", ") + "</small>";
+          subj.appendChild(tp);
+        }
+
+        // click handler
+        subj.addEventListener('click', (e)=>{
+          // toggle approval only if unlocked OR already approved (allow unapprove)
+          if(approved){
+            // permitir desmarcar
+            delete state.approved[s.id];
+            saveState();
+            render();
+            return;
+          }
+          if(!unlocked){
+            // pequeña vibración visual (señal)
+            subj.animate([{transform:'translateY(0)'},{transform:'translateY(-4px)'},{transform:'translateY(0)'}], {duration:260});
+            return;
+          }
+          // marcar aprobado
+          state.approved[s.id] = true;
+          saveState();
+          render();
+        });
+
+        subList.appendChild(subj);
+      }
+
+      semBox.appendChild(subList);
+      col.appendChild(semBox);
+    }
+
+    grid.appendChild(col);
+  }
+}
+
+// reset
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  if(!confirm("¿Deseas resetear todo tu progreso?")) return;
+  state.approved = {};
+  saveState();
+  render();
+});
+
+// export/import
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  const dataStr = JSON.stringify(state);
+  // simple prompt to copy
+  prompt("Copia tu progreso (JSON):", dataStr);
+});
+
+document.getElementById('importBtn').addEventListener('click', ()=>{
+  const raw = prompt("Pega aquí el JSON de progreso que exportaste:");
+  if(!raw) return;
+  try{
+    const parsed = JSON.parse(raw);
+    if(parsed && typeof parsed.approved === "object"){
+      state.approved = parsed.approved;
+      saveState();
+      render();
+      alert("Progreso importado!");
+    }else alert("JSON inválido.");
+  }catch(e){ alert("JSON inválido.") }
+});
+
+// inicialización
+loadState();
+render();
+
+</script>
+
+</body>
+</html>
